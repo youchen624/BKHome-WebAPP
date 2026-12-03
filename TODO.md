@@ -2,6 +2,10 @@
 
 ## Summary
 
+12/03
+
+ws-client.ts
+
 11/26
 /apps/api/src/server.ts:31 data init every time when server up
 

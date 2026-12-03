@@ -1,0 +1,155 @@
+// /apps/api/src/modules/auth/auth.service.ts
+import crypto from "node:crypto";
+import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { db } from "../../db/index.js";
+import { invitations, sessions, users } from "../../db/schema.js";
+import { hashPassword, verifyPassword } from "../../shared/password.js";
+import { hashSessionToken } from "../../shared/middleware/auth.middleware.js";
+
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+export interface RegisterInput {
+  inviteToken: string;
+  email: string;
+  username: string;
+  displayName: string;
+  password: string;
+}
+
+export interface LoginInput {
+  identifier: string; // email / username
+  password: string;
+}
+
+/**
+ * create Session
+ * return plain cookie-token and expires time
+ */
+async function createSession(userId: number) {
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = hashSessionToken(rawToken);
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
+
+  await db.insert(sessions).values({
+    userId,
+    tokenHash,
+    expiresAt,
+  });
+
+  return { rawToken, expiresAt: new Date(expiresAt) };
+}
+
+export const authService = {
+  /**
+   * Invitation register by db Transaction
+   */
+  async register(input: RegisterInput) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const normalizedUsername = input.username.trim();
+    const nowIso = new Date().toISOString();
+
+    const passwordHash = await hashPassword(input.password);
+
+    const newUser = await db.transaction(async (tx) => {
+      const [claimedInvite] = await tx
+        .update(invitations)
+        .set({ usedAt: nowIso })
+        .where(
+          and(
+            eq(invitations.token, input.inviteToken.trim()),
+            isNull(invitations.usedAt),
+            isNull(invitations.revokedAt),
+            gt(invitations.expiresAt, nowIso),
+          ),
+        )
+        .returning({
+          id: invitations.id,
+          ownerId: invitations.ownerId,
+        });
+
+      if (!claimedInvite) {
+        throw new Error("Invitation has been evoked, used or expired.");
+      }
+
+      const [createdUser] = await tx
+        .insert(users)
+        .values({
+          email: normalizedEmail,
+          username: normalizedUsername,
+          displayName: input.displayName.trim(),
+          passwordHash,
+          inviterId: claimedInvite.ownerId,
+          invitationId: claimedInvite.id,
+        })
+        .returning({
+          id: users.id,
+          uuid: users.uuid,
+          email: users.email,
+          username: users.username,
+          displayName: users.displayName,
+        });
+
+      return createdUser;
+    });
+
+    if (!newUser) {
+      throw new Error("Username or Email cannot be used");
+    }
+    
+    const session = await createSession(newUser.id);
+    return { user: newUser, session };
+  },
+
+  /**
+   * Login | username / email
+   */
+  async login(input: LoginInput) {
+    const cleanIdentifier = input.identifier.trim().toLowerCase();
+
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          isNull(users.deletedAt),
+          or(
+            sql`lower(${users.email}) = ${cleanIdentifier}`,
+            sql`lower(${users.username}) = ${cleanIdentifier}`,
+          ),
+        ),
+      )
+      .limit(1);
+
+    // #TODO time hack fix need
+    if (!user) {
+      throw new Error("Account or Password incorrect");
+    }
+
+    const isValid = await verifyPassword(user.passwordHash, input.password);
+    if (!isValid) {
+      throw new Error("Account or Password incorrect");
+    }
+
+    const session = await createSession(user.id);
+
+    return {
+      user: {
+        id: user.id,
+        uuid: user.uuid,
+        email: user.email,
+        username: user.username,
+        displayName: user.displayName,
+      },
+      session,
+    };
+  },
+
+  /**
+   * 登出：刪除資料庫中的 Session 紀錄
+   */
+  async logout(rawToken?: string) {
+    if (!rawToken) return;
+    const tokenHash = hashSessionToken(rawToken);
+    await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+  },
+};

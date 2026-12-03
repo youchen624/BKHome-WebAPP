@@ -1,14 +1,24 @@
 import express from "express";
 import path from "node:path";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "./db/index.js";
+import { authRouter } from "./modules/auth/auth.route.js";
+import { requireAuth } from './shared/middleware/auth.middleware.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
+app.use(cors({
+  origin: process.env.DEV_BASE_URL || 'http://localhost:5173',
+  credentials: true
+}));
 app.use(express.json());
+app.use(cookieParser());
 
-// 1. 基礎健康檢查路由
+// app.use('/api/v1/auth', authRouter);
+// ping/pong
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
@@ -16,6 +26,9 @@ app.get("/api/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use("/api/v1/auth", authRouter);
+// app.use('/api/v1/chat', requireAuth, chatRouter);
 
 // 2. 正式環境：由 Express 直接託管編譯後的 Web 前端檔案
 if (process.env.NODE_ENV === "PROD") {

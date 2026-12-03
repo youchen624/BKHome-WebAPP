@@ -1,20 +1,20 @@
 import {
   pgTable,
   type AnyPgColumn,
-	type PgTableExtraConfigValue,
+  type PgTableExtraConfigValue,
+  index,
   uniqueIndex,
   foreignKey,
+  primaryKey,
   unique,
   check,
+  timestamp,
   bigint,
   uuid,
   text,
   varchar,
-  timestamp,
-  index,
   jsonb,
   boolean,
-  primaryKey,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -45,7 +45,7 @@ export const users = pgTable(
       .notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "string" }),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     uniqueIndex("users_active_email_unique")
       .using("btree", sql`lower(email)`)
       .where(sql`(deleted_at IS NULL)`),
@@ -55,7 +55,7 @@ export const users = pgTable(
     uniqueIndex("users_one_root_user_only")
       .using("btree", sql`(1)`)
       .where(sql`(inviter_id IS NULL)`),
-		// cycle bug
+    // cycle bug
     // foreignKey({
     //   columns: [table.inviterId],
     //   foreignColumns: [table.id],
@@ -105,7 +105,7 @@ export const sessions = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     index("idx_sessions_expires_at").using(
       "btree",
       table.expiresAt.asc().nullsLast().op("timestamptz_ops"),
@@ -147,7 +147,7 @@ export const chatRooms = pgTable(
       .notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "string" }),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     foreignKey({
       columns: [table.createdBy],
       foreignColumns: [users.id],
@@ -185,7 +185,7 @@ export const invitations = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     index("idx_invitations_owner_id").using(
       "btree",
       table.ownerId.asc().nullsLast().op("int8_ops"),
@@ -227,7 +227,7 @@ export const chatMessages = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     index("idx_chat_messages_room_cursor").using(
       "btree",
       table.roomId.asc().nullsLast().op("int8_ops"),
@@ -265,7 +265,7 @@ export const chatMessageEdits = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     index("idx_chat_message_edits_msg_id").using(
       "btree",
       table.messageId.asc().nullsLast().op("int8_ops"),
@@ -297,7 +297,7 @@ export const chatRoomMembers = pgTable(
       mode: "string",
     }),
   },
-  (table):PgTableExtraConfigValue[] => [
+  (table): PgTableExtraConfigValue[] => [
     index("idx_chat_members_room_active")
       .using("btree", table.roomId.asc().nullsLast().op("int8_ops"))
       .where(sql`(left_at IS NULL)`),
