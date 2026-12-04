@@ -2,6 +2,10 @@
 
 ## Summary
 
+12/05
+
+/apps/api/src/modules/auth/auth.service.ts:authService.login update(lock) admin(supper user) account's pwd when it joined
+
 12/03
 
 ws-client.ts

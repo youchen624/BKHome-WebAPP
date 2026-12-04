@@ -30,13 +30,13 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/v1/auth", authRouter);
 // app.use('/api/v1/chat', requireAuth, chatRouter);
 
-// 2. 正式環境：由 Express 直接託管編譯後的 Web 前端檔案
+// Production | font-end web handled by Express static
 if (process.env.NODE_ENV === "PROD") {
-  // Node 22 內建 import.meta.dirname，編譯後位於 apps/api/dist，退兩層即為 apps/
+  // /apps/api/dist
   const webDistPath = path.resolve(import.meta.dirname, "../../web/dist");
   app.use(express.static(webDistPath));
 
-  // Express 5 標準 SPA 路由寫法（取代舊版 '*'）
+  // Express 5 std SPA routes
   app.get("/{*splat}", (_req, res) => {
     res.sendFile(path.join(webDistPath, "index.html"));
   });

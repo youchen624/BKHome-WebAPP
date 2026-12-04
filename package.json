@@ -16,7 +16,10 @@
     "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push --config=apps/api/drizzle.config.js",
     "db:generate": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs generate --config=apps/api/drizzle.config.js",
     "db:migrate": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs migrate --config=apps/api/drizzle.config.js",
-    "db:studio": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs studio --config=apps/api/drizzle.config.js"
+    "db:studio": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs studio --config=apps/api/drizzle.config.js",
+    
+    "gen-secret": "node -e \"console.log(require('crypto').randomBytes(24).toString('base64url'))\"",
+    "unlock-root": "node --env-file=.env apps/api/dist/unlock-root.js"
   },
   "repository": {
     "type": "git",

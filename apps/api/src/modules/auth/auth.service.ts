@@ -7,6 +7,7 @@ import { hashPassword, verifyPassword } from "../../shared/password.js";
 import { hashSessionToken } from "../../shared/middleware/auth.middleware.js";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const DUMMY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$7GGXe9nPYM0DK+nXoVhcJw$fwq4DdaE+ewCM9upzCIQ1kG8jqSLtNpdogoE/LsGLYk";
 
 export interface RegisterInput {
   inviteToken: string;
@@ -120,13 +121,9 @@ export const authService = {
       )
       .limit(1);
 
-    // #TODO time hack fix need
-    if (!user) {
-      throw new Error("Account or Password incorrect");
-    }
-
-    const isValid = await verifyPassword(user.passwordHash, input.password);
-    if (!isValid) {
+    const targetHash = user?.passwordHash ?? DUMMY_HASH;
+    const isPasswordMatch = await verifyPassword(targetHash, input.password);
+    if (!user || !isPasswordMatch) {
       throw new Error("Account or Password incorrect");
     }
 
@@ -145,7 +142,12 @@ export const authService = {
   },
 
   /**
-   * 登出：刪除資料庫中的 Session 紀錄
+   * change Password
+   */
+  // async chPassword()
+
+  /**
+   * Logout | delete session
    */
   async logout(rawToken?: string) {
     if (!rawToken) return;
