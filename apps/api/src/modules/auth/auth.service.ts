@@ -7,7 +7,8 @@ import { hashPassword, verifyPassword } from "../../shared/password.js";
 import { hashSessionToken } from "../../shared/middleware/auth.middleware.js";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const DUMMY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$7GGXe9nPYM0DK+nXoVhcJw$fwq4DdaE+ewCM9upzCIQ1kG8jqSLtNpdogoE/LsGLYk";
+const DUMMY_HASH =
+  "$argon2id$v=19$m=65536,t=3,p=4$7GGXe9nPYM0DK+nXoVhcJw$fwq4DdaE+ewCM9upzCIQ1kG8jqSLtNpdogoE/LsGLYk";
 
 export interface RegisterInput {
   inviteToken: string;
@@ -20,6 +21,12 @@ export interface RegisterInput {
 export interface LoginInput {
   identifier: string; // email / username
   password: string;
+}
+
+export interface ChangePasswordInput {
+  userId: number;
+  oldPassword: string;
+  newPassword: string;
 }
 
 /**
@@ -96,7 +103,7 @@ export const authService = {
     if (!newUser) {
       throw new Error("Username or Email cannot be used");
     }
-    
+
     const session = await createSession(newUser.id);
     return { user: newUser, session };
   },
@@ -121,12 +128,28 @@ export const authService = {
       )
       .limit(1);
 
-    const targetHash = user?.passwordHash ?? DUMMY_HASH;
+    const isLockedAccount = !user || user.passwordHash === "*";
+    const targetHash = isLockedAccount ? DUMMY_HASH : user.passwordHash;
     const isPasswordMatch = await verifyPassword(targetHash, input.password);
-    if (!user || !isPasswordMatch) {
+    if (isLockedAccount || !isPasswordMatch) {
       throw new Error("Account or Password incorrect");
     }
 
+    // root (Super User) case
+    if (user.inviterId === null) {
+      const locked = await db
+        .update(users)
+        .set({ passwordHash: "*" })
+        .where(
+          and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)),
+        )
+        .returning({ id: users.id });
+      if (locked.length === 0) {
+        throw new Error("Account or Password incorrect");
+      }
+    }
+
+    // assign token
     const session = await createSession(user.id);
 
     return {
@@ -144,7 +167,47 @@ export const authService = {
   /**
    * change Password
    */
-  // async chPassword()
+  async changePassword(input: ChangePasswordInput) {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          isNull(users.deletedAt),
+          eq(users.id, input.userId),
+        ),
+      )
+      .limit(1);
+
+    // root (Super User) 's password cannot be changed by manual action
+    if (user?.inviterId === null) {
+      throw new Error("Account's action not allowed");
+    }
+
+    const targetHash = !user ? DUMMY_HASH : user.passwordHash;
+    const isPasswordMatch = await verifyPassword(targetHash, input.oldPassword);
+    if (!user || !isPasswordMatch) {
+      throw new Error("Account or Password incorrect");
+    }
+
+    const passwordHash = await hashPassword(input.newPassword);
+
+    const updated = await db
+      .update(users)
+      .set({
+        passwordHash,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(
+        and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)),
+      )
+      .returning({ id: users.id });
+    if (updated.length === 0) {
+      throw new Error("Account or Password incorrect");
+    }
+
+    await db.delete(sessions).where(eq(sessions.userId, input.userId));
+  },
 
   /**
    * Logout | delete session
