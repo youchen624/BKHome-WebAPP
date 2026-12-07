@@ -41,7 +41,7 @@ export function Navbar() {
           <a href="/" className="nav-item" onClick={closeMenu}>Home</a>
           <a href="/profile" className="nav-item" onClick={closeMenu}>Profile</a>
           <a href="/login" className="nav-item" onClick={closeMenu}>login</a>
-          <a href="/logout" className="nav-item" onClick={closeMenu}>Logout</a>
+          {/* <a href="/logout" className="nav-item" onClick={closeMenu}>Logout</a> */}
         </nav>
       </div>
     </header>

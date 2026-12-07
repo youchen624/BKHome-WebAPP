@@ -19,6 +19,8 @@ export function LoginForm() {
 
       await authService.login({ identifier, password, rememberMe });
 
+      alert("Login successful");
+
       const goto = new URLSearchParams(window.location.search).get("goto");
       if (goto && goto.startsWith("/") && !goto.startsWith("//")) {
         window.location.href = goto;

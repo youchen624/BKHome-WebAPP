@@ -15,6 +15,7 @@ interface HealthResponse {
 function HomePage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loginState, setLoginState] = useState<boolean>(false);
 
   const checkHealth = () => {
     setError(null);
@@ -25,6 +26,22 @@ function HomePage() {
       })
       .then((data: HealthResponse) => setHealth(data))
       .catch((err) => setError(err.message));
+
+    fetch("/api/v1/auth/me")
+      .then((res) => res.json())
+      .then((data) => {
+        setLoginState(data?.user);
+      })
+      .catch((e) => setError(e.message));
+  };
+
+  const logout = () => {
+    setLoginState(false);
+    fetch("/api/v1/auth/logout", {
+      method: "POST"
+    })
+      .then()
+      .catch((e) => setError(e));
   };
 
   useEffect(() => {
@@ -59,6 +76,9 @@ function HomePage() {
             <li>
               運行環境：<strong>{health.env}</strong>
             </li>
+            <li>
+              登入狀態：<strong>{loginState ? "true" : "false"}</strong>
+            </li>
             <li>伺服器時間：{health.timestamp}</li>
           </ul>
         ) : (
@@ -70,18 +90,18 @@ function HomePage() {
             justifyContent: "space-between",
           }}
         >
-          <button
-            onClick={checkHealth}
-            className="a-button"
-          >
+          <button onClick={checkHealth} className="a-button">
             重新檢測
           </button>
-          <a
-            className="a-button"
-            href="login"
-          >
-            登入帳號
-          </a>
+          {loginState ? (
+            <button onClick={logout} className="a-button">
+              登出
+            </button>
+          ) : (
+            <a className="a-button" href="login">
+              登入帳號
+            </a>
+          )}
         </div>
       </div>
     </div>
@@ -91,7 +111,7 @@ function HomePage() {
 export default function App() {
   return (
     <div>
-      <Navbar/>
+      <Navbar />
       {/* <a
         href="/"
         style={{

@@ -7,6 +7,9 @@ npm run build
 npm run db:up
 npm run dev
 
+# root SU | need build(npm run build)
+npm run unlock-root
+
 # Database
 # DEV | Database update (hard-forced immediately) will NOT generate any .sql
 npm run db:push

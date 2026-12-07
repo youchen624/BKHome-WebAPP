@@ -34,7 +34,7 @@ import { hashPassword } from "./shared/password.js";
     }
     console.log("Unlocked root, one-time password:\n");
     console.log(tempPassword);
-    console.log("==== ==== ==== ==== ==== ==== ==== ====");
+    console.log("======== ======== ======== ========");
     process.exit(0);
   } catch (e) {
     console.error("Unlock root failure\n", e);

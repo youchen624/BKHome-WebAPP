@@ -135,7 +135,7 @@ export const authService = {
       throw new Error("Account or Password incorrect");
     }
 
-    // root (Super User) case
+    // root (Superuser) case
     if (user.inviterId === null) {
       const locked = await db
         .update(users)
@@ -179,7 +179,7 @@ export const authService = {
       )
       .limit(1);
 
-    // root (Super User) 's password cannot be changed by manual action
+    // root (Superuser) 's password cannot be changed by manual action
     if (user?.inviterId === null) {
       throw new Error("Account's action not allowed");
     }
