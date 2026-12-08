@@ -11,26 +11,31 @@ export const RegisterSchema = z.object({
       /^[a-z_][a-z0-9_-]+$/,
       "Username only supports lowercase letters, numbers, underscores, and dashes, and must start with a letter or underscore",
     ),
-  display_name: z.string().min(1, "Display name is required").max(64),
+  displayName: z.string().min(1, "Display name is required").max(64),
   password: z.string().min(8, "Password need at least 8 characters").max(128),
-  invitation_token: z.uuid(),
+  inviteToken: z.uuid("Invalid invitation token"),
 });
 
 export const LoginSchema = z.object({
-  email: z.email("Valid email format is required"),
+  identifier: z.string().min(1, "Please enter email or username"),
   password: z.string().min(1, "Please enter the password"),
+  rememberMe: z.boolean().optional().default(false),
 });
 
-export const PublicUserSchema = z.object({
+export const ChangePasswordSchema = z.object({
+  oldPassword: z.string().min(1, "Please enter current password"),
+  newPassword: z.string().min(8, "New password need at least 8 characters").max(128),
+});
+
+export const AuthUserSchema = z.object({
+  id: z.number(),
   uuid: z.uuid(),
   email: z.email(),
   username: z.string(),
-  display_name: z.string(),
-  // role: z.enum(["admin", "user"]),
-  is_root: z.boolean(),
-  createdAt: z.string(),
+  displayName: z.string(),
 });
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
-export type PublicUser = z.infer<typeof PublicUserSchema>;
+export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>;
+export type AuthUser = z.infer<typeof AuthUserSchema>;

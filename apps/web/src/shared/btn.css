@@ -1,0 +1,47 @@
+@keyframes blink-danger {
+  75%,
+  25% {
+    background-color: #FF7575;
+  }
+  50% {
+    background-color: #FF9E9E;
+  }
+  100% {
+    background-color: red;
+  }
+}
+
+.btn-submit {
+  background-color: #3ca35c;
+  border: 0px;
+  color: white;
+  border-radius: 25px;
+  padding: 12px 18px;
+  font-size: 18px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  line-height: 1;
+}
+.btn-submit:hover {
+  /* border: 3px solid red; 5BA070;*/
+  background-color: #60c17c;
+}
+
+.btn-danger {
+  background-color: red;
+  border: 0px;
+  color: white;
+  border-radius: 25px;
+  padding: 12px 18px;
+  font-size: 18px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  line-height: 1;
+}
+.btn-danger:hover {
+  animation: blink-danger 1s infinite;
+}

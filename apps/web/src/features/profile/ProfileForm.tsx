@@ -1,14 +1,44 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { BrowserRouter, Routes, Route, useSearchParams } from "react-router";
+import type { UserProfile, UserProfileInput } from "@bkhome/core";
+import { UpdateUserProfileSchema } from "@bkhome/core";
 import "./ProfileForm.css";
+import { http } from "../../lib/api-client";
+import "../../shared/btn.css";
 
 export function ProfileForm() {
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchProfile() {
+      try {
+        const data = await http<UserProfile>("/users/me");
+        setProfile(data);
+      } catch (e: any) {
+        setError(e.message || "Failed to load");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchProfile();
+    return () => {};
+  }, []);
+
   const submitHandler = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!profile) return;
+    const parsed = UpdateUserProfileSchema.safeParse(profile);
   };
   const pwdSubmitHandler = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
   };
+
+  if (isLoading) return <div>Loading User's Profile</div>;
+  if (!profile) return <div>No User Profile</div>;
+  if (error) return <div>Error: {error}</div>;
   return (
     <div
       style={{
@@ -46,6 +76,10 @@ export function ProfileForm() {
               className="mb10px text-input"
               type="text"
               name="username"
+              value={profile?.username}
+              onChange={(ev) =>
+                setProfile({ ...profile, username: ev.target.value })
+              }
               autoComplete="username"
               placeholder="Username"
               required
@@ -56,6 +90,10 @@ export function ProfileForm() {
               className="mb10px text-input"
               type="email"
               name="email"
+              value={profile?.email}
+              onChange={(ev) =>
+                setProfile({ ...profile, email: ev.target.value })
+              }
               autoComplete="email"
               placeholder="email"
               required
@@ -68,6 +106,10 @@ export function ProfileForm() {
               className="mb10px text-input"
               type="text"
               name="display_name"
+              value={profile?.displayName}
+              onChange={(ev) =>
+                setProfile({ ...profile, displayName: ev.target.value })
+              }
               autoComplete="nickname"
               placeholder="Display Name"
               required
@@ -78,6 +120,7 @@ export function ProfileForm() {
               className="mb10px text-input"
               type="text"
               name="invitation_token"
+              value={profile?.invitationToken ?? "null"}
               autoComplete="nope"
               placeholder="Invitation Token"
               style={{
@@ -90,10 +133,10 @@ export function ProfileForm() {
         </div>
 
         <div className="form-button-div">
-          <a className="a-button" href="logout">
+          <a className="btn-danger" href="logout">
             Logout
           </a>
-          <button type="submit" className="a-button">
+          <button type="submit" className="btn-submit">
             Save
           </button>
         </div>
@@ -134,9 +177,12 @@ export function ProfileForm() {
             />
           </fieldset>
         </div>
-        <div className="form-button-div" style={{
-          gap: "40px"
-        }}>
+        <div
+          className="form-button-div"
+          style={{
+            gap: "40px",
+          }}
+        >
           <a href="forgot" className="disable a-button">
             Forgot Password
           </a>

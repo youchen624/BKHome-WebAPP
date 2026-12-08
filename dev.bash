@@ -3,6 +3,9 @@
 npm run build
 # npm start
 
+# @bkhome/core build
+npm run build --workspace=@bkhome/core
+
 # DEV | Main Test   <<<< ====
 npm run db:up
 npm run dev

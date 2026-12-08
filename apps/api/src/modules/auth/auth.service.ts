@@ -1,5 +1,6 @@
 // /apps/api/src/modules/auth/auth.service.ts
 import crypto from "node:crypto";
+import type { ChangePasswordInput, RegisterInput, LoginInput } from "@bkhome/core";
 import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { invitations, sessions, users } from "../../db/schema.js";
@@ -10,24 +11,24 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const DUMMY_HASH =
   "$argon2id$v=19$m=65536,t=3,p=4$7GGXe9nPYM0DK+nXoVhcJw$fwq4DdaE+ewCM9upzCIQ1kG8jqSLtNpdogoE/LsGLYk";
 
-export interface RegisterInput {
-  inviteToken: string;
-  email: string;
-  username: string;
-  displayName: string;
-  password: string;
-}
+// export interface RegisterInput {
+//   inviteToken: string;
+//   email: string;
+//   username: string;
+//   displayName: string;
+//   password: string;
+// }
 
-export interface LoginInput {
-  identifier: string; // email / username
-  password: string;
-}
+// export interface LoginInput {
+//   identifier: string; // email / username
+//   password: string;
+// }
 
-export interface ChangePasswordInput {
-  userId: number;
-  oldPassword: string;
-  newPassword: string;
-}
+// export interface ChangePasswordInput {
+//   userId: number;
+//   oldPassword: string;
+//   newPassword: string;
+// }
 
 /**
  * create Session
@@ -167,7 +168,7 @@ export const authService = {
   /**
    * change Password
    */
-  async changePassword(input: ChangePasswordInput) {
+  async changePassword(input: ChangePasswordInput & {userId: number}) {
     const [user] = await db
       .select()
       .from(users)

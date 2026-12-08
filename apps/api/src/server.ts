@@ -5,6 +5,7 @@ import cors from "cors";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db } from "./db/index.js";
 import { authRouter } from "./modules/auth/auth.route.js";
+import { usersRouter } from "./modules/users/users.route.js";
 import { requireAuth } from './shared/middleware/auth.middleware.js';
 
 const app = express();
@@ -28,6 +29,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", usersRouter);
 // app.use('/api/v1/chat', requireAuth, chatRouter);
 
 // Production | font-end web handled by Express static

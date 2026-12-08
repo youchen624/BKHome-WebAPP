@@ -11,6 +11,7 @@ import {
   requireAuth,
   SESSION_COOKIE_NAME,
 } from "../../shared/middleware/auth.middleware.js";
+import { LoginSchema } from "@bkhome/core";
 
 export const authRouter = Router();
 
@@ -82,13 +83,21 @@ authRouter.post("/password/change", async (req: Request, res: Response) => {
 // POST /api/v1/auth/login
 authRouter.post("/login", async (req: Request, res: Response) => {
   try {
-    const { identifier, password } = req.body;
-    if (!identifier || !password) {
-      res.status(400).json({ message: "Please enter account and password" });
-      return;
+    const parsed = LoginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        message: parsed.error.issues[0]?.message || "Invalid input"
+      });
     }
+    // const { identifier, password } = req.body;
+    // if (!identifier || !password) {
+    //   res.status(400).json({ message: "Please enter account and password" });
+    //   return;
+    // }
 
-    const { user, session } = await authService.login({ identifier, password });
+    const { user, session } = await authService.login(parsed.data);
+
+    // #TODO rememberMe usage?
 
     res.cookie(
       SESSION_COOKIE_NAME,
