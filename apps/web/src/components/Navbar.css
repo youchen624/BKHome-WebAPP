@@ -1,4 +1,10 @@
 
+.test-blk {
+  height: 60px;
+  width: 60px;
+  background-color: white;
+}
+
 .navbar {
   width: 100%;
   height: 60px;
@@ -44,15 +50,28 @@
 /* Desktop Default (>768px) */
 .nav-menu {
   display: flex;
-  gap: 24px;
+  gap: 16px;
   align-items: center;
 }
 
 .nav-item {
+  gap: 6px;
   color: #e2e8f0;
   text-decoration: none;
   font-size: 1rem;
   transition: color 0.2s;
+  white-space: nowrap;
+}
+
+.nav-item .icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.nav-item div ~ p {
+  display: none;
+  text-align: center;
 }
 
 .nav-item:hover {
@@ -81,7 +100,7 @@
 }
 
 /* Mobile(<= 768px) */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   /* ||| */
   .burger-btn {
     display: flex;
@@ -93,24 +112,41 @@
     left: 0;
     width: 100%;
     background-color: #1e293b;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    border-top: 1px solid #334155;
-    
+    border-top: 0px solid transparent;
+    display: grid;
+    box-sizing: border-box;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 32px;
+
     /* Invisible */
     max-height: 0;
+    padding: 0 24px;
     overflow: hidden;
-    transition: max-height 0.3s ease-out;
+    transition: max-height 0.3s ease-out, padding 0.4s ease-out;
   }
 
   .nav-menu.active {
-    max-height: 300px;
+    border-top: 1px solid #334155;
+    max-height: 480px;
+    padding: 24px;
   }
 
   .nav-item {
-    padding: 16px 24px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #334155;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #fff;
+    padding: 0;
     border-bottom: 1px solid #334155;
+  }
+
+  .nav-item div ~ p {
+    display: block;
   }
 
   /* Animate */

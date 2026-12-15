@@ -27,6 +27,25 @@ export function ProfileForm() {
     return () => {};
   }, []);
 
+  const logoutHandler = async () => {
+    try {
+      const response = await fetch("/api/v1/auth/logout", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (response.ok) {
+        // setUser(null);
+        window.location.href = "/login";
+      }
+    } catch (e) {
+      console.error("Error on logging out", e);
+    }
+  };
+
   const submitHandler = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!profile) return;
@@ -133,9 +152,9 @@ export function ProfileForm() {
         </div>
 
         <div className="form-button-div">
-          <a className="btn-danger" href="logout">
+          <button type="button" className="btn-danger" onClick={logoutHandler}>
             Logout
-          </a>
+          </button>
           <button type="submit" className="btn-submit">
             Save
           </button>
